@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnWorlds Course Explorer & Developer Console</title>
+  <!-- SEO Tags -->
+  <meta name="description" content="Stunning developer dashboard to manage and list LearnWorlds course IDs, course metadata, and curricula utilizing LearnWorlds API.">
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="theme-dark">
+
+  <!-- Background Blur Orbs -->
+  <div class="blur-orb orb-primary"></div>
+  <div class="blur-orb orb-secondary"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Nav Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="logo-text">
+          <h1>LearnWorlds <span>Explorer</span></h1>
+          <span class="subtext">Developer API Integration Portal</span>
+        </div>
+      </div>
+      
+      <!-- Connection & Controls Info -->
+      <div class="header-controls">
+        <div id="connectionStatus" class="connection-pill mock-mode">
+          <span class="status-indicator"></span>
+          <span class="status-text">Demo Mode (Mock Data)</span>
+        </div>
+        
+        <button id="openSettingsBtn" class="btn btn-glass" title="API Credentials Settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Configure API</span>
+        </button>
+
+        <button id="themeToggleBtn" class="btn btn-circle" title="Toggle Dark/Light Mode">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="app-main">
+      
+      <!-- Left Controls Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-block">
+          <h3><i class="fa-solid fa-magnifying-glass"></i> Search & Filters</h3>
+          <div class="form-group">
+            <label for="searchInput">Query</label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="searchInput" placeholder="Search courses or IDs...">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter">
+              <option value="all">All Categories</option>
+              <option value="Development">Development</option>
+              <option value="Design">Design</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
+              <option value="Marketing">Marketing</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sidebar-block">
+          <h3><i class="fa-solid fa-arrow-down-wide-narrow"></i> Sort Options</h3>
+          <div class="sort-options">
+            <button class="sort-pill active" data-sort="rating">
+              <i class="fa-solid fa-star"></i> Top Rated
+            </button>
+            <button class="sort-pill" data-sort="students">
+              <i class="fa-solid fa-users"></i> Popularity
+            </button>
+            <button class="sort-pill" data-sort="price">
+              <i class="fa-solid fa-tag"></i> Price
+            </button>
+            <button class="sort-pill" data-sort="newest">
+              <i class="fa-solid fa-calendar"></i> Newest
+            </button>
+          </div>
+        </div>
+
+        <!-- Dev Tips Banner -->
+        <div class="sidebar-block dev-banner">
+          <h4><i class="fa-solid fa-code"></i> Developer Tip</h4>
+          <p>Live mode uses <code>GET /admin/api/v2/courses</code> (paginated) to load each product&apos;s <strong>Product ID</strong> — 24-character hex like <code>699d547447e800bbe60bbd90</code> (same as Access → Course/Program ID in admin). Details: <code>GET /admin/api/v2/courses/{id}</code>. <a href="https://www.learnworlds.dev/docs/api/" target="_blank" rel="noopener">API docs</a></p>
+        </div>
+      </aside>
+
+      <!-- Right Dashboard Grid Area -->
+      <section class="dashboard-content">
+        <!-- Stats Summary Header -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+            <div class="stat-data">
+              <span class="stat-number" id="statTotalCourses">0</span>
+              <span class="stat-label">Total Courses Available</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-id-card"></i></div>
+            <div class="stat-data">
+              <span class="stat-number" id="statCourseIDs">0</span>
+              <span class="stat-label">Active Course IDs</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="stat-data">
+              <span class="stat-number" id="statAPIRequests">Offline</span>
+              <span class="stat-label">API Gateway Status</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Courses Listing -->
+        <div class="listing-header">
+          <h2>Available School Courses</h2>
+          <span class="count-badge" id="coursesCount">0 Courses</span>
+        </div>
+
+        <!-- Loading Spinner State -->
+        <div id="loadingState" class="loading-state hidden">
+          <div class="spinner"></div>
+          <p>Connecting to LearnWorlds API and querying course list...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="error-state hidden">
+          <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h3>API Request Encountered an Error</h3>
+          <p id="errorMessage">Invalid client secret or connection timeout.</p>
+          <button id="errorRetryBtn" class="btn btn-primary">Retry Connection</button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+          <h3>No Courses Found</h3>
+          <p>Adjust your search query or filter options to display course records.</p>
+        </div>
+
+        <!-- Course Cards Grid -->
+        <div id="courseGrid" class="course-grid">
+          <!-- Dynamically populated cards -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sliding Credentials Settings Modal -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-network-wired"></i> Configure LearnWorlds Credentials</h2>
+        <button id="closeSettingsBtn" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="credentialsForm">
+        <p class="modal-desc">
+          Enter your developer credentials to synchronize with your live LearnWorlds academy. 
+          Connections are proxied through our secure backend gateway, avoiding CORS blocks and protecting secrets.
+        </p>
+
+        <div class="form-group">
+          <label for="schoolDomainInput">School Academy Domain</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-globe"></i>
+            <input type="text" id="schoolDomainInput" placeholder="e.g. yourschool.mylearnworlds.com" required>
+          </div>
+          <span class="field-hint">Your domain as shown in school admin settings.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="clientIdInput">Client ID</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-fingerprint"></i>
+            <input type="text" id="clientIdInput" placeholder="Enter your Client ID" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="clientSecretInput">Client Secret</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-key"></i>
+            <input type="password" id="clientSecretInput" placeholder="Enter your Client Secret" required>
+          </div>
+          <span class="field-hint">Never shared or stored persistently. Only active for this session.</span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="useMockBtn" class="btn btn-glass">
+            <i class="fa-solid fa-play"></i> Use Demo Data
+          </button>
+          <button type="submit" id="saveCredentialsBtn" class="btn btn-primary">
+            <i class="fa-solid fa-circle-check"></i> Connect Live Academy
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Course Curriculum Side Drawer Panel -->
+  <div id="courseDrawer" class="drawer-overlay hidden">
+    <div class="drawer-panel">
+      <!-- Drawer Header -->
+      <div class="drawer-header-image" id="drawerCoverImage">
+        <button id="closeDrawerBtn" class="btn-circle btn-close-drawer"><i class="fa-solid fa-xmark"></i></button>
+        <span class="drawer-category" id="drawerCategory">Category</span>
+      </div>
+
+      <div class="drawer-body">
+        <div class="title-section">
+          <h2 id="drawerTitle">Course Title Loading...</h2>
+          <div class="drawer-id-row">
+            <span class="id-label">PRODUCT ID</span>
+            <code id="drawerCourseID" class="copyable-id" tabindex="0" role="button">course_id_xyz</code>
+            <button type="button" id="copyIDBtn" class="btn btn-mini" title="Copy Product ID">
+              <i class="fa-solid fa-copy"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rating & Student Stats -->
+        <div class="drawer-stats-row">
+          <div class="d-stat">
+            <i class="fa-solid fa-star text-gold"></i>
+            <div>
+              <span id="drawerRating">4.9</span>
+              <span class="lbl">Rating</span>
+            </div>
+          </div>
+          <div class="d-stat">
+            <i class="fa-solid fa-users text-teal"></i>
+            <div>
+              <span id="drawerStudents">1,250</span>
+              <span class="lbl">Students</span>
+            </div>
+          </div>
+          <div class="d-stat">
+            <i class="fa-solid fa-clock text-purple"></i>
+            <div>
+              <span id="drawerDuration">32h</span>
+              <span class="lbl">Duration</span>
+            </div>
+          </div>
+          <div class="d-stat">
+            <i class="fa-solid fa-layer-group text-pink"></i>
+            <div>
+              <span id="drawerDifficulty">Intermediate</span>
+              <span class="lbl">Level</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Course Overview</h3>
+          <p id="drawerSummary" class="course-summary">Detailed description summary of target goals...</p>
+          <p id="drawerDescription" class="course-desc">Full paragraph explaining syllabus topics...</p>
+        </div>
+
+        <!-- Course Curriculum Tree -->
+        <div class="drawer-section">
+          <div class="curriculum-header">
+            <h3>Curriculum Syllabus</h3>
+            <span class="badge" id="drawerCurriculumStats">0 sections · 0 lessons</span>
+          </div>
+          <div id="drawerCurriculum" class="curriculum-tree">
+            <!-- Dynamically rendered modules and files -->
+          </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="drawer-section border-top">
+          <div class="instructor-card">
+            <i class="fa-solid fa-user-tie"></i>
+            <div>
+              <h4>Course Instructor</h4>
+              <p id="drawerInstructor">Elena Rostova</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="drawer-footer">
+        <div class="drawer-price-block">
+          <span class="price-lbl">Enrollment Cost</span>
+          <div class="price-row">
+            <span class="price" id="drawerPrice">$199.99</span>
+            <span class="discount" id="drawerDiscountPrice">$99.99</span>
+          </div>
+        </div>
+        <button id="drawerActionBtn" class="btn btn-primary btn-large">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in Academy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMsg">Course ID copied to clipboard!</span>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
